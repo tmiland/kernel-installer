@@ -40,7 +40,10 @@ jobs:
         run: ./scripts/update-cachyos-pin.sh
       - name: Validate the new pin
         if: steps.check.outputs.changed == 'true'
-        run: sudo ./kernel_installer.sh --config-only --source cachyos --sched bore --profile workstation
+        # --dir keeps the build in a private workspace folder. /opt on
+        # ubuntu-latest is group/other-writable and not sticky, so the
+        # install-dir safety check (#62) refuses it as the default parent.
+        run: sudo ./kernel_installer.sh --config-only --source cachyos --sched bore --profile workstation --dir ki-build
       - name: Create or update the pull request
         if: steps.check.outputs.changed == 'true'
         env:
